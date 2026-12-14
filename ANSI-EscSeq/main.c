@@ -9,7 +9,11 @@ int main()
     int height = 10*scale;
 
     float angle = 0.0;
+
+    printf("\033[2J"); 
     for (;;) {
+        printf("\033[H");  
+
         float step = 2*M_PI/3;
 
         float x1 = cosf(angle + step*0)*width *0.5 + width*0.5;
@@ -39,9 +43,8 @@ int main()
             }
             printf("\n");
         }
-        printf("\033[%dA", height);
-        printf("\033[%dD", width);
         printf("\033[0m");
+        fflush(stdout);
 
         angle += 0.01;
         usleep(16*1000);
