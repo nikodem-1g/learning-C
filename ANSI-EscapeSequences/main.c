@@ -36,9 +36,9 @@ int main()
                     printf(" ");
                     continue;
                 }
-                int r = u1*r1 + u2*r2 + u3*r3;
-                int g = u1*g1 + u2*g2 + u3*g3;
-                int b = u1*b1 + u2*b2 + u3*b3;
+                int r = sqrtf(u1*(r1*r1) + u2*(r2*r2) + u3*(r3*r3));
+                int g = sqrtf(u1*(g1*g1) + u2*(g2*g2) + u3*(g3*g3));
+                int b = sqrtf(u1*(b1*b1) + u2*(b2*b2) + u3*(b3*b3));
                 printf("\033[38;2;%d;%d;%dm█", r, g, b);
             }
             printf("\n");
