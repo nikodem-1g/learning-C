@@ -1,21 +1,27 @@
 #include <stdio.h>
 #include <ncurses.h>
+#include <string.h>
 
-#define menu_Width 30
-#define menu_Height 10
+#define MENU_WIDTH 30
+#define MENU_HEIGHT 10
 
-int startx = 0;
-int starty = 0;
+struct menu {
+	int width;
+	int height;
+	int x_origin;
+	int y_origin;
+};
 
 char *choices[] = { 
 			"Play",
-			"Exit",
+			"Exit", // str literal "Exit" must be last
 		  };
 int n_choices = sizeof(choices) / sizeof(char *);
-void print_menu(WINDOW *menu_win, int highlight);
+void print_menu(WINDOW *menu_win, const struct menu *menu, int highlight);
 
 int main()
-{	WINDOW *menu_win;
+{	
+	WINDOW *menu_win;
 	int highlight = 1;
 	int choice = 0;
 	int input;
@@ -24,13 +30,18 @@ int main()
 	clear();
 	noecho();
 	cbreak();
-	startx = (80 - menu_Width) / 2;
-	starty = (24 - menu_Height) / 2;
+	curs_set(0);
+
+	struct menu start = { .width = MENU_WIDTH, .height = MENU_HEIGHT};
+	int row, col;
+	getmaxyx(stdscr, row, col);
+	start.x_origin = (col - start.width) / 2;
+	start.y_origin = (row - start.height) / 2;
 		
-	menu_win = newwin(menu_Height, menu_Width, starty, startx);
+	menu_win = newwin(start.height, start.width, start.y_origin, start.x_origin);
 	keypad(menu_win, TRUE);
 	refresh();
-	print_menu(menu_win, highlight);
+	print_menu(menu_win, &start, highlight);
 	while(1)
 	{	input = wgetch(menu_win);
 		switch(input)
@@ -53,25 +64,25 @@ int main()
 				//handle error cases
 				break;
 		}
-		print_menu(menu_win, highlight);
+		print_menu(menu_win, &start, highlight);
 		if(choice != 0)
 			break;
 	}
 
-	if(choice == 2)
+	wclear(menu_win);
+	wrefresh(menu_win);
+	delwin(menu_win);
+
+	if(strcmp(choices[n_choices - 1], choices[choice - 1]) == 0)
 	{
 		endwin();
 		return 0;
 	}
-
-
-	wclear(menu_win);
-	wrefresh(menu_win);
-	delwin(menu_win);
-	
+		
+	//game code
 	while(1)
 	{
-		mvprintw(0, 0, "game code execute");
+		mvprintw(0, 0, "temp");
 		clrtoeol();
 		refresh();
 	}
@@ -80,12 +91,12 @@ int main()
 }
 
 
-void print_menu(WINDOW *menu_win, int highlight)
+void print_menu(WINDOW *menu_win, const struct menu *menu, int highlight)
 {
 	int x, y, i;	
 
-	x = menu_Width * 0.5 - 2;
-	y = menu_Height * 0.5;
+	x = menu->width * 0.5 - 2;
+	y = menu->height * 0.5;
 	box(menu_win, 0, 0);
 	mvwprintw(menu_win, y - 3, x, "Pong");
 	for(i = 0; i < n_choices; ++i)
