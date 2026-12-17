@@ -17,20 +17,43 @@ char *choices[] = {
 			"Exit", // str literal "Exit" must be last
 		  };
 int n_choices = sizeof(choices) / sizeof(char *);
+
 void print_menu(WINDOW *menu_win, const struct menu *menu, int highlight);
+int start_menu(void);
 
 int main()
 {	
-	WINDOW *menu_win;
-	int highlight = 1;
-	int choice = 0;
-	int input;
-
 	initscr();
 	clear();
 	noecho();
 	cbreak();
 	curs_set(0);
+
+	int choice = start_menu();
+
+	if(strcmp(choices[n_choices - 1], choices[choice - 1]) == 0)
+	{
+		endwin();
+		return 0;
+	}
+		
+	//game code
+	while(1)
+	{
+		mvprintw(0, 0, "temp");
+		clrtoeol();
+		refresh();
+	}
+	
+	return 0;
+}
+
+int start_menu(void)
+{
+	WINDOW *menu_win;
+	int highlight = 1;
+	int choice = 0;
+	int input;
 
 	struct menu start = { .width = MENU_WIDTH, .height = MENU_HEIGHT};
 	int row, col;
@@ -73,23 +96,8 @@ int main()
 	wrefresh(menu_win);
 	delwin(menu_win);
 
-	if(strcmp(choices[n_choices - 1], choices[choice - 1]) == 0)
-	{
-		endwin();
-		return 0;
-	}
-		
-	//game code
-	while(1)
-	{
-		mvprintw(0, 0, "temp");
-		clrtoeol();
-		refresh();
-	}
-	
-	return 0;
+	return choice;
 }
-
 
 void print_menu(WINDOW *menu_win, const struct menu *menu, int highlight)
 {
