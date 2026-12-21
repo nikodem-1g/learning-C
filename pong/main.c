@@ -14,7 +14,7 @@ struct menu {
 
 char *choices[] = { 
 			"Play",
-			"Exit", // str literal "Exit" must be last
+			"Exit", // exit must be last option
 		  };
 int n_choices = sizeof(choices) / sizeof(char *);
 
@@ -37,14 +37,26 @@ int main()
 		return 0;
 	}
 		
-	//game code
-	while(1)
+	// Game code
+	//WINDOW *game_win;
+
+	int row, col;
+	getmaxyx(stdscr, row, col);
+	struct menu game = { .width = col, .height = row, .y_origin = 0, .x_origin = 0};
+	//game_win = newwin(game.height, game.width, game.y_origin, game.x_origin);
+
+	mvhline(game.y_origin, game.x_origin, '-', col);
+	mvhline(game.y_origin + row - 1, game.x_origin, '-', col);
+	mvvline(game.y_origin + 1, col / 2, '|', row - 2);
+	refresh();
+	
+	while(true)
 	{
-		mvprintw(0, 0, "temp");
-		clrtoeol();
+		mvprintw( 5, 5, "temp");
 		refresh();
 	}
 	
+	endwin();
 	return 0;
 }
 
@@ -84,7 +96,7 @@ int start_menu(void)
 				choice = highlight;
 				break;
 			default:
-				//handle error cases
+				//handle error cases, to-do!
 				break;
 		}
 		print_menu(menu_win, &start, highlight);
