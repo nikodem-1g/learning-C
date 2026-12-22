@@ -12,6 +12,11 @@ struct menu {
 	int y_origin;
 };
 
+typedef struct {
+	int x;
+	int y;
+} vec;
+
 char *choices[] = { 
 			"Play",
 			"Exit", // exit must be last option
@@ -37,28 +42,45 @@ int main()
 		return 0;
 	}
 		
-	// Game code
-	//WINDOW *game_win;
-
 	int row, col;
 	getmaxyx(stdscr, row, col);
 	struct menu game = { .width = col, .height = row, .y_origin = 0, .x_origin = 0};
-	//game_win = newwin(game.height, game.width, game.y_origin, game.x_origin);
 
 	mvhline(game.y_origin, game.x_origin, '-', col);
 	mvhline(game.y_origin + row - 1, game.x_origin, '-', col);
-	mvvline(game.y_origin + 1, col / 2, '|', row - 2);
+	//mvvline(game.y_origin + 1, col / 2, '|', row - 2); should be obsolute with game_win idea
 	refresh();
 	
-	while(true)
+	vec ball_pos = {col / 2, row / 2};
+	vec ball_dir = {1, 1};
+	int paddle_pos;
+	int paddle_dir;
+
+	//  to-do: newwin(game_win), can refresh for ball/paddle without printing borders constantly
+
+	//	to-do: input func, remember:
+	//  {0,0}--------------
+	//    |               |
+	//    |               |
+	//	  |-----------{row,col}
+	int wish_dir;
+	keypad(stdscr, TRUE);
+	while(1)
 	{
-		mvprintw( 5, 5, "temp");
-		refresh();
+		wish_dir = wgetch(stdscr);
+		switch(wish_dir)
+		{
+			case KEY_UP:
+			//
+			case KEY_DOWN:
+			//
+		}
 	}
-	
+
 	endwin();
 	return 0;
 }
+
 
 int start_menu(void)
 {
@@ -78,9 +100,11 @@ int start_menu(void)
 	refresh();
 	print_menu(menu_win, &start, highlight);
 	while(1)
-	{	input = wgetch(menu_win);
+	{	
+		input = wgetch(menu_win);
 		switch(input)
-		{	case KEY_UP:
+		{	
+			case KEY_UP:
 				if(highlight == 1)
 					highlight = n_choices;
 				else
